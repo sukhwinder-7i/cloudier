@@ -1,0 +1,25 @@
+import { drizzle } from "drizzle-orm/neon-http"
+import { migrate } from "drizzle-orm/neon-http/migrator"
+import { neon } from "@neondatabase/serverless"
+import * as dotenv from "dotenv"
+
+dotenv.config({path: ".env.local"})
+
+if(!process.env.DATABASE_URL) throw new Error("Database url is not set in .env.local")
+
+async function runMigration() {
+  try {
+    const sql = neon(process.env.DATABASE_URL!)
+    const db = drizzle(sql)
+
+    await migrate(db, {migrationsFolder: "./folder"})
+    console.log("Migrated successfully")
+
+  } catch (error) {
+    console.log("migrations failed");
+    process.exit(1);
+  }
+  
+}
+
+runMigration();
